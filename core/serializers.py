@@ -11,22 +11,22 @@ class SchoolClassSerializer(serializers.ModelSerializer):
 class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subject
-        fields = ['id', 'name', 'school_class']
+        fields = ['id', 'school_class', 'name']
 
 
 class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
-        fields = ['id', 'title', 'subject', 'pdf']
+        fields = ['id', 'subject', 'title', 'pdf']
 
 
 class NoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Note
-        fields = ['id', 'title', 'subject', 'pdf']
+        fields = ['id', 'subject', 'title', 'pdf']
 
 
 class PaperSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paper
-        fields = ['id', 'title', 'year', 'subject', 'pdf', 'solution_pdf']
+        fields = ['id', 'subject', 'title', 'year', 'pdf', 'solution_pdf']

@@ -13,6 +13,8 @@ urlpatterns = [
     path('api/classes/', views.api_classes, name='api_classes'),
     path('api/classes/<int:pk>/subjects/', views.api_subjects, name='api_subjects'),
     path('api/subjects/<int:pk>/papers/', views.api_papers, name='api_papers'),
+    path('api/subjects/<int:pk>/books/', views.api_books, name='api_books'),
+    path('api/subjects/<int:pk>/notes/', views.api_notes, name='api_notes'),
     # //////////////////////////////////////////////////////////////////////////////
     path('ajax/subjects/', views.subjects_by_class, name='ajax_subjects'),
     ]

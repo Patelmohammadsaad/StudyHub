@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from .models import SchoolClass, Subject, Book, Note, Paper
 from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer
 
+
 # Home View
 def home(request):
     classes = SchoolClass.objects.all().order_by('number')
@@ -70,6 +71,19 @@ def api_papers(request, pk):
     serializer = PaperSerializer(papers, many=True)
     return Response(serializer.data)
 
+@api_view(['GET'])
+def api_books(request, pk):
+    books = Book.objects.filter(subject_id=pk)
+    serializer = BookSerializer(books, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_notes(request, pk):
+    notes = Note.objects.filter(subject_id=pk)
+    serializer = NoteSerializer(notes, many=True)
+    return Response(serializer.data)
+
 # /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
 
@@ -84,3 +98,5 @@ def subjects_by_class(request):
         return JsonResponse([], safe=False)
     subjects = Subject.objects.filter(school_class_id=class_id).values('id', 'name')
     return JsonResponse(list(subjects), safe=False)
+
+
