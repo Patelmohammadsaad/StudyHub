@@ -12,6 +12,12 @@ urlpatterns = [
     # //////////////////////////////////////////////////////////////////////////////
     path('api/universities/', views.api_universities, name='api_universities'),
     path('api/universities/<int:pk>/courses/', views.api_courses, name='api_courses'),
-    path('api/courses/<int:pk>/books/', views.api_books, name='api_books'),
-    path('api/courses/<int:pk>/papers/', views.api_papers, name='api_papers'),
+    path('api/courses/<int:pk>/subjects/', views.api_college_subjects, name='api_college_subjects'),
+    path('api/subjects/<int:pk>/books/', views.api_college_books, name='api_college_books'),
+    path('api/subjects/<int:pk>/notes/', views.api_college_notes, name='api_college_notes'),
+    path('api/subjects/<int:pk>/papers/', views.api_college_papers, name='api_college_papers'),
+
+    # //////////////////////////////////////////////////////////////////////////////
+    path('ajax/courses/', views.courses_by_university, name='ajax_courses'),
+    path('ajax/subjects/', views.subjects_by_course, name='ajax_college_subjects'),
 ]

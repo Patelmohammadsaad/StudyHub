@@ -70,3 +70,17 @@ def api_papers(request, pk):
     serializer = PaperSerializer(papers, many=True)
     return Response(serializer.data)
 
+# /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
+# Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
+
+from django.http import JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
+
+
+@staff_member_required
+def subjects_by_class(request):
+    class_id = request.GET.get('class_id')
+    if not class_id:
+        return JsonResponse([], safe=False)
+    subjects = Subject.objects.filter(school_class_id=class_id).values('id', 'name')
+    return JsonResponse(list(subjects), safe=False)

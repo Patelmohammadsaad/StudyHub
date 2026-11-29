@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import University, Course, CollegeSubject, CollegeBook, CollegePaper, CollegeNote
-from .serializers import UniversitySerializer, CourseSerializer, CollegeBookSerializer, CollegePaperSerializer
+from .serializers import UniversitySerializer, CourseSerializer, CollegeSubjectSerializer, CollegeBookSerializer, CollegeNoteSerializer, CollegePaperSerializer
 
 
 # College Home View - Show Universities
@@ -49,6 +49,9 @@ def course_notes(request, pk):
 # //////////////////////////////////////////////////////////////////////////////
 # API Views - App ke liye, alag rakha hai
 
+# //////////////////////////////////////////////////////////////////////////////
+# API Views - App ke liye, alag rakha hai
+
 
 @api_view(['GET'])
 def api_universities(request):
@@ -65,14 +68,56 @@ def api_courses(request, pk):
 
 
 @api_view(['GET'])
-def api_books(request, pk):
-    books = CollegeBook.objects.filter(course_id=pk)
+def api_college_subjects(request, pk):
+    subjects = CollegeSubject.objects.filter(course_id=pk)
+    serializer = CollegeSubjectSerializer(subjects, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_college_books(request, pk):
+    books = CollegeBook.objects.filter(subject_id=pk)
     serializer = CollegeBookSerializer(books, many=True)
     return Response(serializer.data)
 
 
 @api_view(['GET'])
-def api_papers(request, pk):
-    papers = CollegePaper.objects.filter(course_id=pk).order_by('-year')
+def api_college_notes(request, pk):
+    notes = CollegeNote.objects.filter(subject_id=pk)
+    serializer = CollegeNoteSerializer(notes, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_college_papers(request, pk):
+    papers = CollegePaper.objects.filter(subject_id=pk).order_by('-year')
     serializer = CollegePaperSerializer(papers, many=True)
     return Response(serializer.data)
+
+
+
+
+
+# //////////////////////////////////////////////////////////////////////////////
+# Admin AJAX - Admin form me University/Course select karne par related list dene ke liye
+
+from django.http import JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
+
+
+@staff_member_required
+def courses_by_university(request):
+    university_id = request.GET.get('university_id')
+    if not university_id:
+        return JsonResponse([], safe=False)
+    courses = Course.objects.filter(university_id=university_id).values('id', 'name')
+    return JsonResponse(list(courses), safe=False)
+
+
+@staff_member_required
+def subjects_by_course(request):
+    course_id = request.GET.get('course_id')
+    if not course_id:
+        return JsonResponse([], safe=False)
+    subjects = CollegeSubject.objects.filter(course_id=course_id).values('id', 'name')
+    return JsonResponse(list(subjects), safe=False)
