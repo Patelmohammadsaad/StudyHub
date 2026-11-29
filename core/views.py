@@ -93,6 +93,44 @@ def api_banners(request):
     serializer = BannerSerializer(banners, many=True)
     return Response(serializer.data)
 
+ENGLISH_TO_GUJARATI = {
+    'math': 'ગણિત',
+    'maths': 'ગણિત',
+    'mathematics': 'ગણિત',
+    'english': 'અંગ્રેજી',
+    'gujarati': 'ગુજરાતી',
+    'hindi': 'હિન્દી',
+    'science': 'વિજ્ઞાન',
+    'science and technology': 'વિજ્ઞાન અને ટેકનોલોજી',
+    'social science': 'સામાજિક વિજ્ઞાન',
+    'social': 'સામાજિક વિજ્ઞાન',
+    'sanskrit': 'સંસ્કૃત',
+}
+
+
+def _search_terms(q):
+    terms = [q]
+    ql = q.lower()
+    for key, val in ENGLISH_TO_GUJARATI.items():
+        if ql in key or key.startswith(ql):
+            if val not in terms:
+                terms.append(val)
+    return terms
+
+
+def _name_q(terms):
+    query = Q()
+    for t in terms:
+        query |= Q(name__icontains=t)
+    return query
+
+
+def _title_q(terms):
+    query = Q()
+    for t in terms:
+        query |= Q(title__icontains=t) | Q(subject__name__icontains=t)
+    return query
+
 
 @api_view(['GET'])
 def api_search(request):
@@ -101,17 +139,18 @@ def api_search(request):
     if not q:
         return Response(empty)
 
-    classes = SchoolClass.objects.filter(name__icontains=q)
-    subjects = Subject.objects.filter(name__icontains=q).select_related('school_class')
-    books = Book.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
-    notes = Note.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
-    papers = Paper.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
-    universities = University.objects.filter(name__icontains=q)
-    courses = Course.objects.filter(name__icontains=q).select_related('university')
-    college_subjects = CollegeSubject.objects.filter(name__icontains=q).select_related('course')
-    college_books = CollegeBook.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
-    college_notes = CollegeNote.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
-    college_papers = CollegePaper.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    terms = _search_terms(q)
+    classes = SchoolClass.objects.filter(_name_q(terms))
+    subjects = Subject.objects.filter(_name_q(terms)).select_related('school_class')
+    books = Book.objects.filter(_title_q(terms)).select_related('subject')
+    notes = Note.objects.filter(_title_q(terms)).select_related('subject')
+    papers = Paper.objects.filter(_title_q(terms)).select_related('subject')
+    universities = University.objects.filter(_name_q(terms))
+    courses = Course.objects.filter(_name_q(terms)).select_related('university')
+    college_subjects = CollegeSubject.objects.filter(_name_q(terms)).select_related('course')
+    college_books = CollegeBook.objects.filter(_title_q(terms)).select_related('subject')
+    college_notes = CollegeNote.objects.filter(_title_q(terms)).select_related('subject')
+    college_papers = CollegePaper.objects.filter(_title_q(terms)).select_related('subject')
 
     data = {
         'classes': [{'id': c.id, 'number': c.number, 'name': c.name} for c in classes],
@@ -127,8 +166,6 @@ def api_search(request):
         'college_papers': [{'id': p.id, 'title': p.title, 'year': p.year, 'pdf': p.pdf.url if p.pdf else '', 'solution_pdf': p.solution_pdf.url if p.solution_pdf else '', 'subject_name': p.subject.name} for p in college_papers],
     }
     return Response(data)
-
-
 
     # /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
