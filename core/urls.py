@@ -16,6 +16,8 @@ urlpatterns = [
     path('api/subjects/<int:pk>/books/', views.api_books, name='api_books'),
     path('api/subjects/<int:pk>/notes/', views.api_notes, name='api_notes'),
     path('api/banners/', views.api_banners, name='api_banners'),
+    path('api/search/', views.api_search, name='api_search'),
+
     # //////////////////////////////////////////////////////////////////////////////
     path('ajax/subjects/', views.subjects_by_class, name='ajax_subjects'),
     ]

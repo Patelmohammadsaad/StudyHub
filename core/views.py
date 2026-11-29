@@ -3,7 +3,8 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import SchoolClass, Subject, Book, Note, Paper
 from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer, Banner,BannerSerializer
-
+from django.db.models import Q
+from college.models import University, Course, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
 
 # Home View
 def home(request):
@@ -91,7 +92,45 @@ def api_banners(request):
     banners = Banner.objects.filter(is_active=True)
     serializer = BannerSerializer(banners, many=True)
     return Response(serializer.data)
-# /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
+
+
+@api_view(['GET'])
+def api_search(request):
+    q = request.GET.get('q', '').strip()
+    empty = {'classes': [], 'subjects': [], 'books': [], 'notes': [], 'papers': [], 'universities': [], 'courses': [], 'college_subjects': [], 'college_books': [], 'college_notes': [], 'college_papers': []}
+    if not q:
+        return Response(empty)
+
+    classes = SchoolClass.objects.filter(name__icontains=q)
+    subjects = Subject.objects.filter(name__icontains=q).select_related('school_class')
+    books = Book.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    notes = Note.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    papers = Paper.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    universities = University.objects.filter(name__icontains=q)
+    courses = Course.objects.filter(name__icontains=q).select_related('university')
+    college_subjects = CollegeSubject.objects.filter(name__icontains=q).select_related('course')
+    college_books = CollegeBook.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    college_notes = CollegeNote.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+    college_papers = CollegePaper.objects.filter(Q(title__icontains=q) | Q(subject__name__icontains=q)).select_related('subject')
+
+    data = {
+        'classes': [{'id': c.id, 'number': c.number, 'name': c.name} for c in classes],
+        'subjects': [{'id': s.id, 'name': s.name, 'school_class': s.school_class_id, 'class_name': s.school_class.name} for s in subjects],
+        'books': [{'id': b.id, 'title': b.title, 'pdf': b.pdf.url if b.pdf else '', 'subject_name': b.subject.name} for b in books],
+        'notes': [{'id': n.id, 'title': n.title, 'pdf': n.pdf.url if n.pdf else '', 'subject_name': n.subject.name} for n in notes],
+        'papers': [{'id': p.id, 'title': p.title, 'year': p.year, 'pdf': p.pdf.url if p.pdf else '', 'solution_pdf': p.solution_pdf.url if p.solution_pdf else '', 'subject_name': p.subject.name} for p in papers],
+        'universities': [{'id': u.id, 'name': u.name} for u in universities],
+        'courses': [{'id': c.id, 'name': c.name, 'university': c.university_id, 'university_name': c.university.name} for c in courses],
+        'college_subjects': [{'id': s.id, 'name': s.name, 'course': s.course_id, 'course_name': s.course.name} for s in college_subjects],
+        'college_books': [{'id': b.id, 'title': b.title, 'pdf': b.pdf.url if b.pdf else '', 'subject_name': b.subject.name} for b in college_books],
+        'college_notes': [{'id': n.id, 'title': n.title, 'pdf': n.pdf.url if n.pdf else '', 'subject_name': n.subject.name} for n in college_notes],
+        'college_papers': [{'id': p.id, 'title': p.title, 'year': p.year, 'pdf': p.pdf.url if p.pdf else '', 'solution_pdf': p.solution_pdf.url if p.solution_pdf else '', 'subject_name': p.subject.name} for p in college_papers],
+    }
+    return Response(data)
+
+
+
+    # /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
 
 from django.http import JsonResponse
@@ -105,5 +144,3 @@ def subjects_by_class(request):
         return JsonResponse([], safe=False)
     subjects = Subject.objects.filter(school_class_id=class_id).values('id', 'name')
     return JsonResponse(list(subjects), safe=False)
-
-
