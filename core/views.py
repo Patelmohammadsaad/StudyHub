@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import SchoolClass, Subject, Book, Note, Paper
-from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer
+from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer, Banner,BannerSerializer
 
 
 # Home View
@@ -84,6 +84,13 @@ def api_notes(request, pk):
     serializer = NoteSerializer(notes, many=True)
     return Response(serializer.data)
 
+
+
+@api_view(['GET'])
+def api_banners(request):
+    banners = Banner.objects.filter(is_active=True)
+    serializer = BannerSerializer(banners, many=True)
+    return Response(serializer.data)
 # /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
 

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import SchoolClass, Subject, Book, Note, Paper
+from .models import SchoolClass, Subject, Book, Note, Paper, Banner
 
 
 class SchoolClassSerializer(serializers.ModelSerializer):
@@ -30,3 +30,10 @@ class PaperSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paper
         fields = ['id', 'subject', 'title', 'year', 'pdf', 'solution_pdf']
+
+
+
+class BannerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Banner
+        fields = ['id', 'title', 'image', 'link', 'order']

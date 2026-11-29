@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib import admin
-from .models import SchoolClass, Subject, Paper, Book, Note
+from .models import SchoolClass, Subject, Book, Note, Paper, Banner
 
 
 class ChainedSubjectForm(forms.ModelForm):
@@ -77,3 +77,8 @@ class PaperAdmin(ChainedSubjectAdmin):
     form = PaperAdminForm
     list_display = ['title', 'subject', 'year']
     list_filter = ['subject__school_class', 'subject', 'year']
+
+
+
+
+admin.site.register(Banner)

@@ -62,3 +62,18 @@ class Paper(models.Model):
 
     class Meta:
         unique_together = ['subject', 'title', 'year']
+
+
+
+class Banner(models.Model):
+    title = models.CharField(max_length=100, blank=True)
+    image = models.ImageField(upload_to='banners/')
+    link = models.URLField(blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return self.title or f'Banner {self.id}'
