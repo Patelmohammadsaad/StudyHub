@@ -13,10 +13,9 @@ body {
 {% for d in papers %}
   <div style="padding: 16px; background: var(--grad2); border: 1px solid #C4B5FD; border-radius: 12px;">
     <strong>{{ d.title }}</strong> — {{ d.year }}<br><br>
-    <a href="{{ d.pdf.url }}" target="_blank" style="background: var(--blue-grad); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none;">View Paper</a>
+   <a href="{% url 'pdf_view' 'paper' d.pk %}" target="_blank" style="background: var(--blue-grad); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none;">View Paper</a>
     {% if d.solution_pdf %}
-    <a href="{{ d.solution_pdf.url }}" target="_blank" style="background: white; color: #17191C; padding: 8px 16px; border: 1px solid #17191C; border-radius: 8px; text-decoration: none; margin-left: 8px;">View Solution</a>
-    {% endif %}
+    <a href="{% url 'pdf_view' 'solution' d.pk %}" target="_blank" style="background: white; color: #17191C; padding: 8px 16px; border: 1px solid #17191C; border-radius: 8px; text-decoration: none; margin-left: 8px;">View Solution</a>    {% endif %}
   </div>
 {% empty %}
   <p>No papers yet.</p>

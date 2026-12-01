@@ -8,6 +8,7 @@ urlpatterns = [
     path('subject/<int:pk>/papers/', views.subject_papers, name='subject_papers'),
     path('subject/<int:pk>/books/', views.subject_books, name='subject_books'),
     path('subject/<int:pk>/notes/', views.subject_notes, name='subject_notes'),
+    path('pdf/<str:kind>/<int:pk>/', views.pdf_view, name='pdf_view'),
 
     # //////////////////////////////////////////////////////////////////////////////
     path('api/classes/', views.api_classes, name='api_classes'),
@@ -18,10 +19,6 @@ urlpatterns = [
     path('api/banners/', views.api_banners, name='api_banners'),
     path('api/search/', views.api_search, name='api_search'),
 
-    # //////////////////////////////////////////////////////////////////////////////
+    # ///////////////////////////////////////////////////////////// /////////////////
     path('ajax/subjects/', views.subjects_by_class, name='ajax_subjects'),
-    ]
-
-
-
-
+]

@@ -8,6 +8,7 @@ urlpatterns = [
     path('subject/<int:pk>/books/', views.course_books, name='course_books'),
     path('subject/<int:pk>/papers/', views.course_papers, name='course_papers'),
     path('subject/<int:pk>/notes/', views.course_notes, name='course_notes'),
+    path('pdf/<str:kind>/<int:pk>/', views.pdf_view, name='college_pdf_view'),
 
     # //////////////////////////////////////////////////////////////////////////////
     path('api/universities/', views.api_universities, name='api_universities'),
@@ -16,7 +17,7 @@ urlpatterns = [
     path('api/subjects/<int:pk>/books/', views.api_college_books, name='api_college_books'),
     path('api/subjects/<int:pk>/notes/', views.api_college_notes, name='api_college_notes'),
     path('api/subjects/<int:pk>/papers/', views.api_college_papers, name='api_college_papers'),
-     
+
     # //////////////////////////////////////////////////////////////////////////////
     path('ajax/courses/', views.courses_by_university, name='ajax_courses'),
     path('ajax/subjects/', views.subjects_by_course, name='ajax_college_subjects'),

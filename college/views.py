@@ -1,4 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import FileResponse, Http404, JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import University, Course, CollegeSubject, CollegeBook, CollegePaper, CollegeNote
@@ -25,12 +27,31 @@ def course_detail(request, pk):
     return render(request, 'college/course_detail.html', {'course': course, 'subjects': subjects})
 
 
+# College PDF View - Book, Note, Paper, Solution sab browser me khulenge
+def pdf_view(request, kind, pk):
+    if kind == 'book':
+        obj = get_object_or_404(CollegeBook, pk=pk)
+        file = obj.pdf
+    elif kind == 'note':
+        obj = get_object_or_404(CollegeNote, pk=pk)
+        file = obj.pdf
+    elif kind == 'paper':
+        obj = get_object_or_404(CollegePaper, pk=pk)
+        file = obj.pdf
+    elif kind == 'solution':
+        obj = get_object_or_404(CollegePaper, pk=pk)
+        file = obj.solution_pdf
+    else:
+        raise Http404("PDF not found")
+    return FileResponse(file.open('rb'), content_type='application/pdf')
+
+
 # College Subject Books View - Direct Book PDF open
 def course_books(request, pk):
     subject = get_object_or_404(CollegeSubject, pk=pk)
     book = CollegeBook.objects.filter(subject=subject).first()
     if book:
-        return redirect(book.pdf.url)
+        return redirect('college_pdf_view', kind='book', pk=book.pk)
     return render(request, 'college/course_books.html', {'subject': subject, 'books': []})
 
 
@@ -46,8 +67,6 @@ def course_notes(request, pk):
     notes = CollegeNote.objects.filter(subject=subject)
     return render(request, 'college/course_notes.html', {'subject': subject, 'notes': notes})
 
-# //////////////////////////////////////////////////////////////////////////////
-# API Views - App ke liye, alag rakha hai
 
 # //////////////////////////////////////////////////////////////////////////////
 # API Views - App ke liye, alag rakha hai
@@ -95,15 +114,8 @@ def api_college_papers(request, pk):
     return Response(serializer.data)
 
 
-
-
-
 # //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me University/Course select karne par related list dene ke liye
-
-from django.http import JsonResponse
-from django.contrib.admin.views.decorators import staff_member_required
-
 
 @staff_member_required
 def courses_by_university(request):

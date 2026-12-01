@@ -1,10 +1,13 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import FileResponse, Http404, JsonResponse
+from django.contrib.admin.views.decorators import staff_member_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import SchoolClass, Subject, Book, Note, Paper
-from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer, Banner,BannerSerializer
+from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer, Banner, BannerSerializer
 from django.db.models import Q
 from college.models import University, Course, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
+
 
 # Home View
 def home(request):
@@ -26,12 +29,31 @@ def class_detail(request, pk):
     return render(request, 'core/class_detail.html', {'school_class': school_class, 'subjects': subjects})
 
 
+# PDF View - Book, Note, Paper, Solution sab browser me khulenge
+def pdf_view(request, kind, pk):
+    if kind == 'book':
+        obj = get_object_or_404(Book, pk=pk)
+        file = obj.pdf
+    elif kind == 'note':
+        obj = get_object_or_404(Note, pk=pk)
+        file = obj.pdf
+    elif kind == 'paper':
+        obj = get_object_or_404(Paper, pk=pk)
+        file = obj.pdf
+    elif kind == 'solution':
+        obj = get_object_or_404(Paper, pk=pk)
+        file = obj.solution_pdf
+    else:
+        raise Http404("PDF not found")
+    return FileResponse(file.open('rb'), content_type='application/pdf')
+
+
 # Subject Books View - Direct Book PDF open
 def subject_books(request, pk):
     subject = get_object_or_404(Subject, pk=pk)
     book = Book.objects.filter(subject=subject).first()
     if book:
-        return redirect(book.pdf.url)
+        return redirect('pdf_view', kind='book', pk=book.pk)
     return render(request, 'core/subject_books.html', {'subject': subject, 'books': []})
 
 
@@ -84,7 +106,6 @@ def api_notes(request, pk):
     notes = Note.objects.filter(subject_id=pk)
     serializer = NoteSerializer(notes, many=True)
     return Response(serializer.data)
-
 
 
 @api_view(['GET'])
@@ -167,12 +188,9 @@ def api_search(request):
     }
     return Response(data)
 
-    # /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////# //////////////////////////////////////////////////////////////////////////////
+
+# //////////////////////////////////////////////////////////////////////////////
 # Admin AJAX - Admin form me Class select karne par uske Subjects dene ke liye
-
-from django.http import JsonResponse
-from django.contrib.admin.views.decorators import staff_member_required
-
 
 @staff_member_required
 def subjects_by_class(request):

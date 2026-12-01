@@ -7,7 +7,7 @@
 {% for b in books %}
 <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 16px; margin-bottom: 12px;">
   <strong>{{ b.title }}</strong><br><br>
-  <a href="{{ b.pdf.url }}" target="_blank" style="background: var(--blue-grad); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none;">View</a>
+<a href="{% url 'pdf_view' 'book' b.pk %}" target="_blank" style="background: var(--blue-grad); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none;">View</a>
 </div>
 {% empty %}
 <p>No books yet.</p>
