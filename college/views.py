@@ -3,6 +3,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from django.db.models import Exists, OuterRef
 from .models import University, Course, CollegeSubject, CollegeBook, CollegePaper, CollegeNote
 from .serializers import UniversitySerializer, CourseSerializer, CollegeSubjectSerializer, CollegeBookSerializer, CollegeNoteSerializer, CollegePaperSerializer
 
@@ -91,6 +92,28 @@ def api_college_subjects(request, pk):
     subjects = CollegeSubject.objects.filter(course_id=pk)
     serializer = CollegeSubjectSerializer(subjects, many=True)
     return Response(serializer.data)
+
+
+# Combined API - ek call me subjects + has_book/has_note/has_paper flags
+# App me 3 calls per subject ki jagah 1 call hogi, isliye subject page fast khulega
+@api_view(['GET'])
+def api_college_subjects_with_flags(request, pk):
+    subjects = CollegeSubject.objects.filter(course_id=pk).annotate(
+        has_book=Exists(CollegeBook.objects.filter(subject_id=OuterRef('pk'))),
+        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'))),
+        has_paper=Exists(CollegePaper.objects.filter(subject_id=OuterRef('pk'))),
+    )
+    data = [
+        {
+            'id': s.id,
+            'name': s.name,
+            'has_book': s.has_book,
+            'has_note': s.has_note,
+            'has_paper': s.has_paper,
+        }
+        for s in subjects
+    ]
+    return Response(data)
 
 
 @api_view(['GET'])

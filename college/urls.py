@@ -14,6 +14,7 @@ urlpatterns = [
     path('api/universities/', views.api_universities, name='api_universities'),
     path('api/universities/<int:pk>/courses/', views.api_courses, name='api_courses'),
     path('api/courses/<int:pk>/subjects/', views.api_college_subjects, name='api_college_subjects'),
+    path('api/courses/<int:pk>/subjects-with-flags/', views.api_college_subjects_with_flags, name='api_college_subjects_with_flags'),
     path('api/subjects/<int:pk>/books/', views.api_college_books, name='api_college_books'),
     path('api/subjects/<int:pk>/notes/', views.api_college_notes, name='api_college_notes'),
     path('api/subjects/<int:pk>/papers/', views.api_college_papers, name='api_college_papers'),

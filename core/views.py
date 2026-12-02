@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from .models import SchoolClass, Subject, Book, Note, Paper
 from .serializers import SchoolClassSerializer, SubjectSerializer, BookSerializer, NoteSerializer, PaperSerializer, Banner, BannerSerializer
-from django.db.models import Q
+from django.db.models import Q, Exists, OuterRef
 from college.models import University, Course, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
 
 
@@ -86,6 +86,28 @@ def api_subjects(request, pk):
     subjects = Subject.objects.filter(school_class_id=pk)
     serializer = SubjectSerializer(subjects, many=True)
     return Response(serializer.data)
+
+
+# Combined API - ek call me subjects + has_book/has_note/has_paper flags
+# App me 21 calls ki jagah 1 call hogi, isliye subject page fast khulega
+@api_view(['GET'])
+def api_subjects_with_flags(request, pk):
+    subjects = Subject.objects.filter(school_class_id=pk).annotate(
+        has_book=Exists(Book.objects.filter(subject_id=OuterRef('pk'))),
+        has_note=Exists(Note.objects.filter(subject_id=OuterRef('pk'))),
+        has_paper=Exists(Paper.objects.filter(subject_id=OuterRef('pk'))),
+    )
+    data = [
+        {
+            'id': s.id,
+            'name': s.name,
+            'has_book': s.has_book,
+            'has_note': s.has_note,
+            'has_paper': s.has_paper,
+        }
+        for s in subjects
+    ]
+    return Response(data)
 
 
 @api_view(['GET'])
