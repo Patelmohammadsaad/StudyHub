@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib import admin
-from .models import University, Course, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
+from .models import University, Course, Semester, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
 
 
 class CollegeSubjectAdminForm(forms.ModelForm):
@@ -12,7 +12,7 @@ class CollegeSubjectAdminForm(forms.ModelForm):
 
     class Meta:
         model = CollegeSubject
-        fields = ['university', 'course', 'name']
+        fields = ['university', 'course', 'semester', 'name']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -26,6 +26,7 @@ class CollegeSubjectAdminForm(forms.ModelForm):
             self.fields['university'].initial = uni_id
         else:
             self.fields['course'].queryset = Course.objects.none()
+        self.fields['semester'].queryset = Semester.objects.all()
 
 
 class ChainedCollegeSubjectForm(forms.ModelForm):
@@ -92,6 +93,12 @@ class CourseAdmin(admin.ModelAdmin):
     list_filter = ['university']
 
 
+@admin.register(Semester)
+class SemesterAdmin(admin.ModelAdmin):
+    list_display = ['number', 'course']
+    list_filter = ['course__university', 'course']
+
+
 class ChainedCollegeAdmin(admin.ModelAdmin):
     class Media:
         js = ['admin_filter.js']
@@ -100,8 +107,8 @@ class ChainedCollegeAdmin(admin.ModelAdmin):
 @admin.register(CollegeSubject)
 class CollegeSubjectAdmin(ChainedCollegeAdmin):
     form = CollegeSubjectAdminForm
-    list_display = ['name', 'course']
-    list_filter = ['course__university', 'course']
+    list_display = ['name', 'semester', 'course']
+    list_filter = ['course__university', 'course', 'semester']
 
 
 @admin.register(CollegeBook)

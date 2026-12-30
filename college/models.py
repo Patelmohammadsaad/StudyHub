@@ -20,16 +20,32 @@ class Course(models.Model):
         unique_together = ['university', 'name']
 
 
-# College Subject Model - Subject of one Course, like Maths
+# Semester Model - Semester of one Course, like Sem 1, Sem 2
+class Semester(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    number = models.IntegerField()
+
+    def __str__(self):
+        return f"Sem {self.number} - {self.course.name}"
+
+    class Meta:
+        unique_together = ['course', 'number']
+        ordering = ['number']
+
+
+# College Subject Model - Subject of one Semester, like Maths
 class CollegeSubject(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    semester = models.ForeignKey(Semester, on_delete=models.CASCADE, null=True, blank=True)
     name = models.CharField(max_length=100)
 
     def __str__(self):
+        if self.semester:
+            return f"{self.name} - Sem {self.semester.number} - {self.course.name}"
         return f"{self.name} - {self.course.name}"
 
     class Meta:
-        unique_together = ['course', 'name']
+        unique_together = ['semester', 'name']
 
 
 # College Book Model - Book PDF of one College Subject

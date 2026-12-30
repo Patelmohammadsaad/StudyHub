@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import University, Course, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
+from .models import University, Course, Semester, CollegeSubject, CollegeBook, CollegeNote, CollegePaper
 
 
 class UniversitySerializer(serializers.ModelSerializer):
@@ -14,10 +14,16 @@ class CourseSerializer(serializers.ModelSerializer):
         fields = ['id', 'university', 'name']
 
 
+class SemesterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Semester
+        fields = ['id', 'course', 'number']
+
+
 class CollegeSubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = CollegeSubject
-        fields = ['id', 'course', 'name']
+        fields = ['id', 'course', 'semester', 'name']
 
 
 class CollegeBookSerializer(serializers.ModelSerializer):

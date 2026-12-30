@@ -4,9 +4,8 @@ from django.contrib.admin.views.decorators import staff_member_required
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.db.models import Exists, OuterRef
-from .models import University, Course, CollegeSubject, CollegeBook, CollegePaper, CollegeNote
-from .serializers import UniversitySerializer, CourseSerializer, CollegeSubjectSerializer, CollegeBookSerializer, CollegeNoteSerializer, CollegePaperSerializer
-
+from .models import University, Course, Semester, CollegeSubject, CollegeBook, CollegePaper, CollegeNote
+from .serializers import UniversitySerializer, CourseSerializer, SemesterSerializer, CollegeSubjectSerializer, CollegeBookSerializer, CollegeNoteSerializer, CollegePaperSerializer
 
 # College Home View - Show Universities
 def college_home(request):
@@ -21,11 +20,18 @@ def university_detail(request, pk):
     return render(request, 'college/university_detail.html', {'university': university, 'courses': courses})
 
 
-# Course Detail View - Show Subjects of one Course
+# Course Detail View - Show Semesters of one Course
 def course_detail(request, pk):
     course = get_object_or_404(Course, pk=pk)
-    subjects = CollegeSubject.objects.filter(course=course)
-    return render(request, 'college/course_detail.html', {'course': course, 'subjects': subjects})
+    semesters = Semester.objects.filter(course=course).order_by('number')
+    return render(request, 'college/course_detail.html', {'course': course, 'semesters': semesters})
+
+
+# Semester Detail View - Show Subjects of one Semester
+def semester_detail(request, pk):
+    semester = get_object_or_404(Semester, pk=pk)
+    subjects = CollegeSubject.objects.filter(semester=semester)
+    return render(request, 'college/semester_detail.html', {'semester': semester, 'course': semester.course, 'subjects': subjects})
 
 
 # College PDF View - Book, Note, Paper, Solution sab browser me khulenge
@@ -85,6 +91,32 @@ def api_courses(request, pk):
     courses = Course.objects.filter(university_id=pk)
     serializer = CourseSerializer(courses, many=True)
     return Response(serializer.data)
+
+@api_view(['GET'])
+def api_semesters(request, pk):
+    semesters = Semester.objects.filter(course_id=pk).order_by('number')
+    serializer = SemesterSerializer(semesters, many=True)
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+def api_semester_subjects_with_flags(request, pk):
+    subjects = CollegeSubject.objects.filter(semester_id=pk).annotate(
+        has_book=Exists(CollegeBook.objects.filter(subject_id=OuterRef('pk'))),
+        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'))),
+        has_paper=Exists(CollegePaper.objects.filter(subject_id=OuterRef('pk'))),
+    )
+    data = [
+        {
+            'id': s.id,
+            'name': s.name,
+            'has_book': s.has_book,
+            'has_note': s.has_note,
+            'has_paper': s.has_paper,
+        }
+        for s in subjects
+    ]
+    return Response(data)
 
 
 @api_view(['GET'])
