@@ -53,6 +53,15 @@ def pdf_view(request, kind, pk):
     return FileResponse(file.open('rb'), content_type='application/pdf')
 
 
+# College Subject Syllabus View - Direct Syllabus PDF open
+def course_syllabus(request, pk):
+    subject = get_object_or_404(CollegeSubject, pk=pk)
+    syllabus = CollegeNote.objects.filter(subject=subject, note_type='syllabus').first()
+    if syllabus:
+        return redirect('college_pdf_view', kind='note', pk=syllabus.pk)
+    return render(request, 'college/course_notes.html', {'subject': subject, 'notes': []})
+
+
 # College Subject Books View - Direct Book PDF open
 def course_books(request, pk):
     subject = get_object_or_404(CollegeSubject, pk=pk)
@@ -68,10 +77,10 @@ def course_papers(request, pk):
     papers = CollegePaper.objects.filter(subject=subject).order_by('-year')
     return render(request, 'college/course_papers.html', {'subject': subject, 'papers': papers})
 
-# College Subject Notes View - Show Notes list of one Subject
+# College Subject Notes View - Show Notes list of one Subject (Syllabus alag hai)
 def course_notes(request, pk):
     subject = get_object_or_404(CollegeSubject, pk=pk)
-    notes = CollegeNote.objects.filter(subject=subject)
+    notes = CollegeNote.objects.filter(subject=subject, note_type='note')
     return render(request, 'college/course_notes.html', {'subject': subject, 'notes': notes})
 
 
@@ -102,14 +111,16 @@ def api_semesters(request, pk):
 @api_view(['GET'])
 def api_semester_subjects_with_flags(request, pk):
     subjects = CollegeSubject.objects.filter(semester_id=pk).annotate(
+        has_syllabus=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'), note_type='syllabus')),
         has_book=Exists(CollegeBook.objects.filter(subject_id=OuterRef('pk'))),
-        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'))),
+        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'), note_type='note')),
         has_paper=Exists(CollegePaper.objects.filter(subject_id=OuterRef('pk'))),
     )
     data = [
         {
             'id': s.id,
             'name': s.name,
+            'has_syllabus': s.has_syllabus,
             'has_book': s.has_book,
             'has_note': s.has_note,
             'has_paper': s.has_paper,
@@ -126,19 +137,21 @@ def api_college_subjects(request, pk):
     return Response(serializer.data)
 
 
-# Combined API - ek call me subjects + has_book/has_note/has_paper flags
+# Combined API - ek call me subjects + has_syllabus/has_book/has_note/has_paper flags
 # App me 3 calls per subject ki jagah 1 call hogi, isliye subject page fast khulega
 @api_view(['GET'])
 def api_college_subjects_with_flags(request, pk):
     subjects = CollegeSubject.objects.filter(course_id=pk).annotate(
+        has_syllabus=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'), note_type='syllabus')),
         has_book=Exists(CollegeBook.objects.filter(subject_id=OuterRef('pk'))),
-        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'))),
+        has_note=Exists(CollegeNote.objects.filter(subject_id=OuterRef('pk'), note_type='note')),
         has_paper=Exists(CollegePaper.objects.filter(subject_id=OuterRef('pk'))),
     )
     data = [
         {
             'id': s.id,
             'name': s.name,
+            'has_syllabus': s.has_syllabus,
             'has_book': s.has_book,
             'has_note': s.has_note,
             'has_paper': s.has_paper,
@@ -146,6 +159,13 @@ def api_college_subjects_with_flags(request, pk):
         for s in subjects
     ]
     return Response(data)
+
+
+@api_view(['GET'])
+def api_college_syllabus(request, pk):
+    syllabus = CollegeNote.objects.filter(subject_id=pk, note_type='syllabus')
+    serializer = CollegeNoteSerializer(syllabus, many=True)
+    return Response(serializer.data)
 
 
 @api_view(['GET'])
@@ -157,7 +177,7 @@ def api_college_books(request, pk):
 
 @api_view(['GET'])
 def api_college_notes(request, pk):
-    notes = CollegeNote.objects.filter(subject_id=pk)
+    notes = CollegeNote.objects.filter(subject_id=pk, note_type='note')
     serializer = CollegeNoteSerializer(notes, many=True)
     return Response(serializer.data)
 

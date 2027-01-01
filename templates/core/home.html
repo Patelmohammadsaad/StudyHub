@@ -6,28 +6,68 @@ body {
   background: #EFF4FF !important;
 }
 .hero {
-  background: linear-gradient(135deg, #17191C 0%, #312E81 60%, #7C3AED 100%);
-  color: white; border-radius: 16px; padding: 40px 24px;
-  text-align: center; margin-bottom: 32px;
+  background: linear-gradient(135deg, #0F766E 0%, #14B8A6 100%);
+  color: white; border-radius: 16px; padding: 32px 24px;
+  margin-bottom: 32px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;
 }
-.hero h1 { color: white; font-size: 34px; margin: 0 0 8px; }
-.hero p { color: #DDD6FE; font-size: 17px; margin: 0 0 20px; }
-.btn-violet { display: inline-block; background: #7C3AED; color: white; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: bold; margin-right: 8px; }
+.hero h1 { color: white; font-size: 32px; margin: 0 0 8px; text-align: left; }
+.hero p { color: #CCFBF1; font-size: 16px; margin: 0 0 16px; text-align: left; }
+.search-box { position: relative; text-align: left; }
+.search-box input {
+  width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+  font-size: 16px; outline: none; box-sizing: border-box;
+}
+.search-suggest {
+  position: absolute; left: 0; right: 0; top: 52px; background: white;
+  border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  display: none; z-index: 10; overflow: hidden; max-height: 280px; overflow-y: auto;
+}
+.search-suggest a {
+  display: block; padding: 11px 14px; color: #17191C; text-decoration: none;
+  font-size: 15px; border-bottom: 1px solid #F1F5F9;
+}
+.search-suggest a:hover { background: #F0FDFA; }
+.btn-violet { display: inline-block; background: #0F766E; color: white; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: bold; margin-right: 8px; }
 .btn-white { display: inline-block; background: white; color: #17191C; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-weight: bold; }
+.banner-slider { border-radius: 14px; overflow: hidden; background: white; min-height: 220px; }
+.banner-slider img { width: 100%; height: 220px; object-fit: cover; display: none; }
+.banner-slider img.active { display: block; }
+.banner-fallback {
+  height: 220px; display: flex; align-items: center; justify-content: center;
+  background: white; color: #0F766E; font-size: 22px; font-weight: bold; text-align: center; padding: 20px;
+}
 .card { display: block; padding: 20px 16px; border-radius: 12px; text-align: center; text-decoration: none; color: #17191C; font-weight: bold; font-size: 18px; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-.grad1 { background: linear-gradient(135deg, #EDE9FE, #DBEAFE); }
 .grad2 { background: linear-gradient(135deg, #DBEAFE, #CFFAFE); }
-.grad3 { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
-.grad4 { background: linear-gradient(135deg, #FCE7F3, #EDE9FE); }
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 26px; }
+}
 </style>
 
-<!-- HERO -->
+<!-- HERO - 2 PART -->
 <section class="hero">
-  <h1>Old Papers and Books, All in One Place</h1>
-  <p>School Standard and College — No Login, View and Download for Free</p>
-  
-  <a href="#school" class="btn-violet" style="margin: 6px;">School →</a>
-  <a href="#college" class="btn-white" style="margin: 6px;">College →</a>
+  <div>
+    <h1>Old Papers and Books, All in One Place</h1>
+    <p>School Standard and College — No Login, View and Download for Free</p>
+    <div class="search-box">
+      <input type="text" id="homeSearch" placeholder="Search book, paper, subject... / શોધો / खोजें" autocomplete="off">
+      <div class="search-suggest" id="homeSuggest"></div>
+    </div>
+    <div style="margin-top: 16px;">
+      <a href="#school" class="btn-violet" style="margin: 6px 6px 6px 0;">School →</a>
+      <a href="#college" class="btn-white" style="margin: 6px 6px 6px 0;">College →</a>
+    </div>
+  </div>
+  <div class="banner-slider" id="bannerSlider">
+    {% if banners %}
+      {% for b in banners %}
+        <img src="{{ b.image.url }}" class="{% if forloop.first %}active{% endif %}" alt="{{ b.title }}">
+      {% endfor %}
+    {% else %}
+      <div class="banner-fallback">PadhoYaha<br><span style="font-size:15px; color:#64748B;">Old Papers and Books</span></div>
+    {% endif %}
+  </div>
 </section>
 
 <!-- SCHOOL SECTION -->
@@ -36,7 +76,6 @@ body {
   <p>Select a Standard to view Old Papers and Books</p>
   <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;">
   {% for c in classes %}
-    <!-- <a href="{% url 'class_detail' c.pk %}" class="card {% cycle 'grad1' 'grad2' 'grad3' 'grad4' %}"> -->
     <a href="{% url 'class_detail' c.pk %}" class="card grad2">
       {{ c.name }}
     </a>
@@ -57,21 +96,57 @@ body {
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section style="margin-top: 40px; background: linear-gradient(135deg, #2563EB, #1E40AF); border-radius: 16px; padding: 24px;">  <h2 style="text-align: center; color: white;">How It Works</h2>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; text-align: center;">
-    <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px;">
-      <div style="font-size: 28px;">📚</div><b>1. Choose a Class</b><p>Pick your Class or University</p>
-    </div>
-    <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px;">
-      <div style="font-size: 28px;">📄</div><b>2. Choose a Subject</b><p>Click on a Subject</p>
-    </div>
-    <div style="background: white; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px;">
-      <div style="font-size: 28px;">⬇️</div><b>3. View / Download</b><p>Open or download the Paper or Book</p>
-    </div>
-  </div>
-</section>
+<script>
+// Banner slider - har 4 second me badlega
+(function() {
+  var imgs = document.querySelectorAll('#bannerSlider img');
+  if (imgs.length <= 1) return;
+  var i = 0;
+  setInterval(function() {
+    imgs[i].classList.remove('active');
+    i = (i + 1) % imgs.length;
+    imgs[i].classList.add('active');
+  }, 4000);
+})();
+
+// Search suggestions - type karte hi niche aayenge
+(function() {
+  var input = document.getElementById('homeSearch');
+  var box = document.getElementById('homeSuggest');
+  var timer = null;
+  input.addEventListener('input', function() {
+    clearTimeout(timer);
+    var q = input.value.trim();
+    if (q.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    timer = setTimeout(function() {
+      fetch('/api/search/?q=' + encodeURIComponent(q))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var items = [];
+          if (data.results) items = data.results;
+          else {
+            ['books', 'notes', 'papers', 'subjects'].forEach(function(k) {
+              if (data[k]) items = items.concat(data[k]);
+            });
+          }
+          if (!items.length) { box.style.display = 'none'; return; }
+          box.innerHTML = '';
+          items.slice(0, 8).forEach(function(it) {
+            var a = document.createElement('a');
+            a.textContent = it.title || it.name || '';
+            a.href = it.pdf_url || it.url || it.pdf || '#';
+            if (a.href !== '#') a.target = '_blank';
+            box.appendChild(a);
+          });
+          box.style.display = 'block';
+        })
+        .catch(function() { box.style.display = 'none'; });
+    }, 300);
+  });
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-box')) box.style.display = 'none';
+  });
+})();
+</script>
 
 {% endblock %}
-
-

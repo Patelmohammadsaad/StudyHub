@@ -73,7 +73,7 @@ class CollegeBookAdminForm(ChainedCollegeSubjectForm):
 class CollegeNoteAdminForm(ChainedCollegeSubjectForm):
     class Meta:
         model = CollegeNote
-        fields = ['university', 'course', 'subject', 'title', 'pdf']
+        fields = ['university', 'course', 'subject', 'title', 'note_type', 'pdf']
 
 
 class CollegePaperAdminForm(ChainedCollegeSubjectForm):
@@ -121,8 +121,8 @@ class CollegeBookAdmin(ChainedCollegeAdmin):
 @admin.register(CollegeNote)
 class CollegeNoteAdmin(ChainedCollegeAdmin):
     form = CollegeNoteAdminForm
-    list_display = ['title', 'subject']
-    list_filter = ['subject__course__university', 'subject__course', 'subject']
+    list_display = ['title', 'note_type', 'subject']
+    list_filter = ['note_type', 'subject__course__university', 'subject__course', 'subject']
 
 
 @admin.register(CollegePaper)

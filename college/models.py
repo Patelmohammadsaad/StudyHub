@@ -44,8 +44,15 @@ class CollegeSubject(models.Model):
             return f"{self.name} - Sem {self.semester.number} - {self.course.name}"
         return f"{self.name} - {self.course.name}"
 
+    def has_syllabus(self):
+        return self.collegenote_set.filter(note_type='syllabus').exists()
+
+    def has_note(self):
+        return self.collegenote_set.filter(note_type='note').exists()
+
     class Meta:
         unique_together = ['semester', 'name']
+
 
 
 # College Book Model - Book PDF of one College Subject
@@ -61,17 +68,25 @@ class CollegeBook(models.Model):
         unique_together = ['subject', 'title']
 
 
-# College Note Model - Note PDF of one College Subject
+# College Note Model - Note / Syllabus PDF of one College Subject
 class CollegeNote(models.Model):
+    NOTE = 'note'
+    SYLLABUS = 'syllabus'
+    TYPE_CHOICES = [
+        (NOTE, 'Note'),
+        (SYLLABUS, 'Syllabus'),
+    ]
+
     subject = models.ForeignKey(CollegeSubject, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
     pdf = models.FileField(upload_to='pdfs/')
+    note_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default=NOTE)
 
     def __str__(self):
         return self.title
 
     class Meta:
-        unique_together = ['subject', 'title']
+        unique_together = ['subject', 'title', 'note_type']
 
 
 # College Paper Model - Old Paper + Solution of one College Subject
